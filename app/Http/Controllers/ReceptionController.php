@@ -9,24 +9,32 @@ use Illuminate\Support\Facades\DB;
 
 class ReceptionController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $patients = Patient::with('visits')->latest()->paginate(15);
+        $perPage = $request->input('per_page', 10);
+        $patients = Patient::with('visits')->latest()->paginate($perPage)->withQueryString();
         return view('reception.index', compact('patients'));
     }
 
     public function create()
     {
-        return view('reception.create');
+        $genderOptions = config('hospital.gender_options');
+        $paymentModes = config('hospital.payment_modes');
+        $countryCodes = config('hospital.country_codes');
+
+        return view('reception.create', compact('genderOptions', 'paymentModes', 'countryCodes'));
     }
 
     public function store(Request $request)
     {
+        $genderOptions = implode(',', array_keys(config('hospital.gender_options')));
+        $paymentModes = implode(',', array_keys(config('hospital.payment_modes')));
+
         $validated = $request->validate([
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
             'date_of_birth' => 'required|date|before:today',
-            'gender' => 'required|in:male,female,other',
+            'gender' => "required|in:{$genderOptions}",
             'phone_number' => 'required|string|max:20',
             'country_code' => 'required|string|max:10',
             'email' => 'nullable|email|max:255',
@@ -34,7 +42,7 @@ class ReceptionController extends Controller
             'emergency_contact_name' => 'nullable|string|max:255',
             'emergency_contact_phone' => 'nullable|string|max:20',
             'emergency_contact_country_code' => 'nullable|string|max:10',
-            'payment_mode' => 'required|in:cash,mpesa,insurance',
+            'payment_mode' => "required|in:{$paymentModes}",
             'insurance_provider' => 'required_if:payment_mode,insurance|nullable|string|max:255',
             'insurance_number' => 'required_if:payment_mode,insurance|nullable|string|max:255',
             'insurance_member_name' => 'required_if:payment_mode,insurance|nullable|string|max:255',
@@ -85,7 +93,7 @@ class ReceptionController extends Controller
 
     public function show(Patient $patient)
     {
-        $patient->load('visits');
+        $patient->load(['visits', 'prescriptions.medicine', 'prescriptions.visit']);
         return view('reception.show', compact('patient'));
     }
 

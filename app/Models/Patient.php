@@ -34,6 +34,26 @@ class Patient extends Model
         return $this->hasMany(Visit::class);
     }
 
+    public function vitals(): HasMany
+    {
+        return $this->hasMany(Vital::class);
+    }
+
+    public function consultations(): HasMany
+    {
+        return $this->hasMany(Consultation::class);
+    }
+
+    public function prescriptions(): HasMany
+    {
+        return $this->hasMany(Prescription::class);
+    }
+
+    public function labOrders(): HasMany
+    {
+        return $this->hasMany(LabOrder::class);
+    }
+
     public function getFullNameAttribute(): string
     {
         return "{$this->first_name} {$this->last_name}";

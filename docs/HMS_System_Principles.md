@@ -119,3 +119,23 @@ This document defines the core system principles guiding the design, development
 - Point-in-time recovery capability
 - Backup retention policy (minimum 30 days)
 - Regular backup restoration testing
+
+## 21. Pagination Standards
+- All list views must support pagination
+- Per-page selector on the left (10, 25, 50, 100 entries)
+- Page numbers on the right side
+- Previous/Next navigation buttons
+- Active page highlighted with system primary color (#22c6ab)
+- Hover states on page links using system colors
+- Maintain per-page selection across navigation
+- Show total count of items when applicable
+
+## 22. Routing Organization
+- Each portal has its own dedicated route file in `/routes/portals/`
+- Portal-specific routes should be defined in their respective portal files (e.g., reception.php, triage.php)
+- Shared module routes that are accessible across multiple portals should be in `/routes/portals/shared.php`
+- DO NOT add feature/module routes directly to `/routes/web.php`
+- `/routes/web.php` should only contain basic and guest routes
+- Authentication routes are in `/routes/auth.php` (loaded via `require`)
+- All authenticated feature routes must be in portal-specific files
+- Route files must use proper middleware for authentication and authorization
